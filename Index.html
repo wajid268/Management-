@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventMaster Pro - Complete Event Management Suite</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --border: #334155;
+            --dark: #f8fafc;
+            --light: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--gray);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item i {
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .nav-item.active .nav-badge {
+            background: white;
+            color: var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .user-profile:hover {
+            background: var(--bg);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 70px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .search-box {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--gray);
+            font-size: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.purple { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+        .stat-icon.pink { background: rgba(236, 72, 153, 0.1); color: var(--secondary); }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .stat-icon.orange { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        .stat-trend {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .stat-trend.up { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .stat-trend.down { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Grid Layouts */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        /* Event Card */
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .event-banner {
+            height: 160px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+            background-size: 60px;
+            opacity: 0.5;
+        }
+
+        .event-status {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-upcoming { background: rgba(59, 130, 246, 0.9); color: white; }
+        .status-live { background: rgba(16, 185, 129, 0.9); color: white; }
+        .status-past { background: rgba(100, 116, 139, 0.9); color: white; }
+        .status-draft { background: rgba(245, 158, 11, 0.9); color: white; }
+
+        .event-content {
+            padding: 20px;
+        }
+
+        .event-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .event-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .event-attendees {
+            display: flex;
+            align-items: center;
+        }
+
+        .attendee-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+            margin-left: -8px;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .attendee-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: var(--bg);
+        }
+
+        .table-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: var(--info); }
+
+        /* Progress Bars */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg);
+            color: var(--gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            color: var(--gray);
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover:not(.empty) {
+            background: var(--bg);
+        }
+
+        .calendar-day.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            width: 4px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 50%;
+        }
+
+        .calendar-day.empty {
+            cursor: default;
+        }
+
+        /* Check-in Scanner */
+        .scanner-container {
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            min-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .toast-success .toast-icon { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .toast-error .toast-icon { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .toast-warning .toast-icon { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        /* Charts */
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 20px;
+            gap: 16px;
+        }
+
+        .bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar {
+            width: 100%;
+            max-width: 60px;
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+            border-radius: 8px 8px 0 0;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -24px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Ticket Card */
+        .ticket-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border-radius: 50%;
+        }
+
+        .ticket-card::after {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border-radius: 50%;
+        }
+
+        .ticket-type {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .ticket-price {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .ticket-features {
+            list-style: none;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .ticket-features li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Kanban Board */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .kanban-column {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .kanban-count {
+            background: var(--card-bg);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .kanban-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            cursor: grab;
+            transition: all 0.2s;
+        }
+
+        .kanban-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .kanban-card.dragging {
+            opacity: 0.5;
+        }
+
+        .task-priority {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .priority-high { background: var(--danger); }
+        .priority-medium { background: var(--warning); }
+        .priority-low { background: var(--success); }
+
+        /* Venue Layout */
+        .venue-layout {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            padding: 24px;
+            background: var(--bg);
+            border-radius: 16px;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .seat.available { background: var(--success); color: white; }
+        .seat.occupied { background: var(--danger); color: white; }
+        .seat.reserved { background: var(--warning); color: white; }
+        .seat.selected { background: var(--primary); color: white; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -26px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 4px solid var(--card-bg);
+        }
+
+        .timeline-content {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        /* Responsive */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .mobile-toggle {
+                display: flex;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-box {
+                width: 200px;
+            }
+            .top-bar {
+                padding: 0 16px;
+            }
+            .content-area {
+                padding: 16px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, .top-bar, .action-btn, .btn {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .card {
+                break-inside: avoid;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .text-gray { color: var(--gray); }
+        .text-sm { font-size: 14px; }
+        .font-semibold { font-weight: 600; }
+        .w-full { width: 100%; }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Agenda */
+        .agenda-item {
+            display: flex;
+            gap: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            background: var(--bg);
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .agenda-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .agenda-time {
+            min-width: 100px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .agenda-content h4 {
+            margin-bottom: 4px;
+        }
+
+        .agenda-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .agenda-speaker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* Budget */
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .budget-item:last-child {
+            border-bottom: none;
+        }
+
+        .budget-bar {
+            width: 200px;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* Sponsor */
+        .sponsor-tier {
+            text-align: center;
+            padding: 32px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .sponsor-tier:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .sponsor-tier.platinum { border-color: #e5e7eb; }
+        .sponsor-tier.gold { border-color: #fbbf24; }
+        .sponsor-tier.silver { border-color: #94a3b8; }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-overlay" id="loadingScreen">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fas fa-calendar-star"></i>
+                </div>
+                <div class="logo-text">EventMaster</div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="navigateTo('dashboard')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('events')">
+                    <i class="fas fa-calendar-days"></i>
+                    <span>Events</span>
+                    <span class="nav-badge" id="eventCount">5</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('attendees')">
+                    <i class="fas fa-users"></i>
+                    <span>Attendees</span>
+                    <span class="nav-badge" id="attendeeCount">142</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('tickets')">
+                    <i class="fas fa-ticket"></i>
+                    <span>Tickets & Sales</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('checkin')">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Check-in</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('agenda')">
+                    <i class="fas fa-clock"></i>
+                    <span>Agenda</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('venue')">
+                    <i class="fas fa-map"></i>
+                    <span>Venue Layout</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('tasks')">
+                    <i class="fas fa-list-check"></i>
+                    <span>Tasks</span>
+                    <span class="nav-badge" id="taskCount">8</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('budget')">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('sponsors')">
+                    <i class="fas fa-handshake"></i>
+                    <span>Sponsors</span>
+                </div>
+                <div class="nav-item" onclick="navigateTo('settings')">
+                    <i class="fas fa-gear"></i>
+                    <span>Settings</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="showToast('Profile settings coming soon!', 'info')">
+                    <div class="user-avatar">EM</div>
+                    <div class="user-info">
+                        <div class="user-name">Event Manager</div>
+                        <div class="user-role">Admin</div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search events, attendees, tasks..." id="globalSearch" onkeyup="handleSearch()">
+                </div>
+                <div class="top-actions">
+                    <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button class="icon-btn" onclick="showNotifications()" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="icon-btn" onclick="showToast('Help center coming soon!', 'info')" title="Help">
+                        <i class="fas fa-circle-question"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- DASHBOARD -->
+                <section class="page-section active" id="dashboard">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Welcome back! Here's what's happening with your events.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon purple">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 12%</span>
+                            </div>
+                            <div class="stat-value" id="totalEvents">5</div>
+                            <div class="stat-label">Total Events</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon pink">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 8%</span>
+                            </div>
+                            <div class="stat-value" id="totalAttendees">1,247</div>
+                            <div class="stat-label">Total Attendees</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon green">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 24%</span>
+                            </div>
+                            <div class="stat-value">$48.5K</div>
+                            <div class="stat-label">Revenue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-ticket"></i>
+                                </div>
+                                <span class="stat-trend down"><i class="fas fa-arrow-down"></i> 3%</span>
+                            </div>
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">Ticket Sales</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Revenue Overview</div>
+                                <button class="btn btn-secondary" onclick="exportData('revenue')">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <div class="bar-chart" id="revenueChart">
+                                        <!-- Generated by JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Upcoming Events</div>
+                                <button class="btn btn-secondary" onclick="navigateTo('events')">View All</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline" id="upcomingTimeline">
+                                    <!-- Generated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Recent Activity</div>
+                            <button class="btn btn-secondary" onclick="showToast('Activity log cleared', 'success')">Clear All</button>
+                        </div>
+                        <div class="card-body">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                        <th>Event</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityTable">
+                                    <!-- Generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- EVENTS -->
+                <section class="page-section" id="events">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Events</h1>
+                            <p class="page-subtitle">Manage and organize all your events</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary" onclick="exportData('events')">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                            <button class="btn btn-primary" onclick="openModal('eventModal')">
+                                <i class="fas fa-plus"></i> Create Event
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" onclick="filterEvents('all')">All Events</button>
+                        <button class="tab" onclick="filterEvents('upcoming')">Upcoming</button>
+                        <button class="tab" onclick="filterEvents('live')">Live</button>
+                        <button class="tab" onclick="filterEvents('past')">Past</button>
+                        <button class="tab" onclick="filterEvents('draft')">Drafts</button>
+                    </div>
+
+                    <div class="events-grid" id="eventsGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </section>
+
+                <!-- ATTENDEES -->
+                <section class="page-section" id="attendees">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Attendees</h1>
+                            <p class="page-subtitle">Manage registrations and participant details</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary" onclick="exportData('attendees')">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="openModal('attendeeModal')">
+                                <i class="fas fa-plus"></i> Add Attendee
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">All Attendees</div>
+                            <div class="flex gap-2">
+                                <select class="form-select" style="width: 150px;" onchange="filterAttendees(this.value)">
+                                    <option value="all">All Status</option>
+                                    <option value="confirmed">Confirmed</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Attendee</th>
+                                            <th>Email</th>
+                                            <th>Event</th>
+                                            <th>Ticket Type</th>
+                                            <th>Status</th>
+                                            <th>Registered</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendeesTable">
+                                        <!-- Generated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TICKETS -->
+                <section class="page-section" id="tickets">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Tickets & Sales</h1>
+                            <p class="page-subtitle">Manage ticket types and track sales</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="openModal('ticketModal')">
+                                <i class="fas fa-plus"></i> Create Ticket Type
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon purple"><i class="fas fa-ticket"></i></div>
+                            </div>
+                            <div class="stat-value">1,247</div>
+                            <div class="stat-label">Total Tickets Sold</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+                            </div>
+                            <div class="stat-value">$48.5K</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange"><i class="fas fa-percentage"></i></div>
+                            </div>
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">Sales Rate</div>
+                        </div>
+                    </div>
+
+                    <div class="events-grid" id="ticketsGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </section>
+
+                <!-- CHECK-IN -->
+                <section class="page-section" id="checkin">
+                    <div class="page-header">
+                        <h1 class="page-title">Check-in</h1>
+                        <p class="page-subtitle">Scan QR codes or search manually to check in attendees</p>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Scanner</div>
+                            </div>
+                            <div class="card-body" style="text-align: center;">
+                                <div class="scanner-container" id="scanner">
+                                    <div class="scanner-line"></div>
+                                    <i class="fas fa-qrcode" style="font-size: 48px; color: var(--primary);"></i>
+                                    <p style="color: var(--gray);">Click to simulate scan</p>
+                                </div>
+                                <button class="btn btn-primary mt-4" onclick="simulateScan()">
+                                    <i class="fas fa-camera"></i> Simulate Scan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Manual Check-in</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">Search Attendee</label>
+                                    <div class="search-box w-full">
+                                        <i class="fas fa-search"></i>
+                                        <input type="text" placeholder="Name, email, or ticket ID..." id="checkinSearch" onkeyup="searchCheckin()">
+                                    </div>
+                                </div>
+                                <div id="checkinResults" style="max-height: 300px; overflow-y: auto;">
+                                    <!-- Generated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <div class="card-title">Check-in Statistics</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                <div class="stat-card" style="background: linear-gradient(135deg, var(--success), #059669); color: white;">
+                                    <div class="stat-value" style="color: white;">892</div>
+                                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Checked In</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, var(--warning), #d97706); color: white;">
+                                    <div class="stat-value" style="color: white;">355</div>
+                                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Remaining</div>
+                                </div>
+                                <div class="stat-card" style="background: linear-gradient(135deg, var(--info), #2563eb); color: white;">
+                                    <div class="stat-value" style="color: white;">71%</div>
+                                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Check-in Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AGENDA -->
+                <section class="page-section" id="agenda">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Agenda</h1>
+                            <p class="page-subtitle">Schedule and manage event sessions</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="openModal('sessionModal')">
+                                <i class="fas fa-plus"></i> Add Session
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Event Schedule</div>
+                            <select class="form-select" style="width: 200px;">
+                                <option>Day 1 - June 25</option>
+                                <option>Day 2 - June 26</option>
+                                <option>Day 3 - June 27</option>
+                            </select>
+                        </div>
+                        <div class="card-body" id="agendaContainer">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VENUE -->
+                <section class="page-section" id="venue">
+                    <div class="page-header">
+                        <h1 class="page-title">Venue Layout</h1>
+                        <p class="page-subtitle">Interactive seat map and zone management</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Main Hall - Seat Selection</div>
+                            <div class="flex gap-2">
+                                <span class="flex items-center gap-2 text-sm"><span class="seat available" style="width: 16px; height: 16px;"></span> Available</span>
+                                <span class="flex items-center gap-2 text-sm"><span class="seat occupied" style="width: 16px; height: 16px;"></span> Occupied</span>
+                                <span class="flex items-center gap-2 text-sm"><span class="seat reserved" style="width: 16px; height: 16px;"></span> Reserved</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="venue-layout" id="venueLayout">
+                                <!-- Generated by JS -->
+                            </div>
+                            <div class="mt-4" style="text-align: center;">
+                                <p class="text-gray text-sm">Selected: <span id="selectedSeats" class="font-semibold">0</span> seats</p>
+                                <button class="btn btn-primary mt-4" onclick="reserveSeats()">
+                                    <i class="fas fa-check"></i> Reserve Selected
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TASKS -->
+                <section class="page-section" id="tasks">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Tasks</h1>
+                            <p class="page-subtitle">Organize and track event preparation tasks</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="openModal('taskModal')">
+                                <i class="fas fa-plus"></i> Add Task
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="kanban-board" id="kanbanBoard">
+                        <!-- Generated by JS -->
+                    </div>
+                </section>
+
+                <!-- ANALYTICS -->
+                <section class="page-section" id="analytics">
+                    <div class="page-header">
+                        <h1 class="page-title">Analytics</h1>
+                        <p class="page-subtitle">Deep insights into your event performance</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon purple"><i class="fas fa-eye"></i></div>
+                            </div>
+                            <div class="stat-value">45.2K</div>
+                            <div class="stat-label">Page Views</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon pink"><i class="fas fa-mouse-pointer"></i></div>
+                            </div>
+                            <div class="stat-value">3.8%</div>
+                            <div class="stat-label">Conversion Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon green"><i class="fas fa-share-nodes"></i></div>
+                            </div>
+                            <div class="stat-value">1,203</div>
+                            <div class="stat-label">Social Shares</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange"><i class="fas fa-envelope"></i></div>
+                            </div>
+                            <div class="stat-value">89%</div>
+                            <div class="stat-label">Email Open Rate</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Registration Timeline</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <div class="bar-chart" id="registrationChart"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Attendee Demographics</div>
+                            </div>
+                            <div class="card-body">
+                                <div style="display: grid; gap: 16px;">
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <span>Industry Professional</span>
+                                            <span class="font-semibold">45%</span>
+                                        </div>
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 45%; background: var(--primary);"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <span>Student</span>
+                                            <span class="font-semibold">25%</span>
+                                        </div>
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 25%; background: var(--secondary);"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <span>Entrepreneur</span>
+                                            <span class="font-semibold">20%</span>
+                                        </div>
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 20%; background: var(--success);"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-2">
+                                            <span>Other</span>
+                                            <span class="font-semibold">10%</span>
+                                        </div>
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 10%; background: var(--warning);"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BUDGET -->
+                <section class="page-section" id="budget">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Budget</h1>
+                            <p class="page-subtitle">Track expenses and revenue</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="openModal('expenseModal')">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+                            </div>
+                            <div class="stat-value">$48,500</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon danger"><i class="fas fa-money-bill-wave"></i></div>
+                            </div>
+                            <div class="stat-value" style="color: var(--danger);">$23,400</div>
+                            <div class="stat-label">Total Expenses</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon purple"><i class="fas fa-piggy-bank"></i></div>
+                            </div>
+                            <div class="stat-value">$25,100</div>
+                            <div class="stat-label">Net Profit</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Expense Breakdown</div>
+                        </div>
+                        <div class="card-body" id="budgetContainer">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SPONSORS -->
+                <section class="page-section" id="sponsors">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Sponsors</h1>
+                            <p class="page-subtitle">Manage sponsor packages and benefits</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="openModal('sponsorModal')">
+                                <i class="fas fa-plus"></i> Add Sponsor
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="events-grid">
+                        <div class="sponsor-tier platinum">
+                            <h3 style="margin-bottom: 8px;">Platinum</h3>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 16px;">$10,000</div>
+                            <ul style="list-style: none; text-align: left; display: inline-block;">
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Premium booth location</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Logo on all materials</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> 10 complimentary tickets</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Speaking slot</li>
+                            </ul>
+                            <div class="mt-4" style="font-size: 14px; color: var(--gray);">3 slots available</div>
+                        </div>
+                        <div class="sponsor-tier gold">
+                            <h3 style="margin-bottom: 8px;">Gold</h3>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 16px;">$5,000</div>
+                            <ul style="list-style: none; text-align: left; display: inline-block;">
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Standard booth</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Logo on website</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> 5 complimentary tickets</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Social media mentions</li>
+                            </ul>
+                            <div class="mt-4" style="font-size: 14px; color: var(--gray);">5 slots available</div>
+                        </div>
+                        <div class="sponsor-tier silver">
+                            <h3 style="margin-bottom: 8px;">Silver</h3>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 16px;">$2,500</div>
+                            <ul style="list-style: none; text-align: left; display: inline-block;">
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Shared booth space</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Name on website</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> 2 complimentary tickets</li>
+                                <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--success);"></i> Program listing</li>
+                            </ul>
+                            <div class="mt-4" style="font-size: 14px; color: var(--gray);">10 slots available</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <div class="card-title">Current Sponsors</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Company</th>
+                                            <th>Tier</th>
+                                            <th>Contact</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sponsorsTable">
+                                        <!-- Generated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section class="page-section" id="settings">
+                    <div class="page-header">
+                        <h1 class="page-title">Settings</h1>
+                        <p class="page-subtitle">Configure your event management preferences</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">General Settings</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Organization Name</label>
+                                    <input type="text" class="form-input" value="EventMaster Inc.">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Default Currency</label>
+                                    <select class="form-select">
+                                        <option>USD ($)</option>
+                                        <option>EUR (€)</option>
+                                        <option>GBP (£)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Timezone</label>
+                                    <select class="form-select">
+                                        <option>UTC-5 (Eastern Time)</option>
+                                        <option>UTC-8 (Pacific Time)</option>
+                                        <option>UTC+0 (GMT)</option>
+                                        <option>UTC+1 (CET)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date Format</label>
+                                    <select class="form-select">
+                                        <option>MM/DD/YYYY</option>
+                                        <option>DD/MM/YYYY</option>
+                                        <option>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Notifications</label>
+                                <div style="display: grid; gap: 12px; margin-top: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                                        <span>New registration alerts</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                                        <span>Daily summary reports</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="checkbox" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                                        <span>Marketing emails</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-primary" onclick="showToast('Settings saved successfully!', 'success')">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <div class="card-title">Data Management</div>
+                        </div>
+                        <div class="card-body">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <button class="btn btn-secondary" onclick="exportData('all')">
+                                    <i class="fas fa-download"></i> Export All Data
+                                </button>
+                                <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+                                    <i class="fas fa-upload"></i> Import Data
+                                </button>
+                                <input type="file" id="importFile" style="display: none;" accept=".json">
+                                <button class="btn btn-danger" onclick="if(confirm('Are you sure? This will clear all data!')) { localStorage.clear(); location.reload(); }">
+                                    <i class="fas fa-trash"></i> Clear All Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Create New Event</div>
+                <button class="modal-close" onclick="closeModal('eventModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Event Name</label>
+                        <input type="text" class="form-input" id="eventName" placeholder="e.g. Tech Summit 2026">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Event Type</label>
+                        <select class="form-select" id="eventType">
+                            <option>Conference</option>
+                            <option>Workshop</option>
+                            <option>Seminar</option>
+                            <option>Networking</option>
+                            <option>Concert</option>
+                            <option>Exhibition</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="datetime-local" class="form-input" id="eventStart">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="datetime-local" class="form-input" id="eventEnd">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" id="eventLocation" placeholder="Venue address">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="eventDescription" placeholder="Event description..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Capacity</label>
+                        <input type="number" class="form-input" id="eventCapacity" placeholder="500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="eventStatus">
+                            <option value="draft">Draft</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="live">Live</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('eventModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEvent()">
+                    <i class="fas fa-save"></i> Create Event
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendee Modal -->
+    <div class="modal-overlay" id="attendeeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add Attendee</div>
+                <button class="modal-close" onclick="closeModal('attendeeModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" id="attendeeFirstName">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" id="attendeeLastName">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="attendeeEmail">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Event</label>
+                        <select class="form-select" id="attendeeEvent"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ticket Type</label>
+                        <select class="form-select" id="attendeeTicket">
+                            <option>General Admission</option>
+                            <option>VIP</option>
+                            <option>Student</option>
+                            <option>Early Bird</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('attendeeModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAttendee()">
+                    <i class="fas fa-save"></i> Add Attendee
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal-overlay" id="ticketModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Create Ticket Type</div>
+                <button class="modal-close" onclick="closeModal('ticketModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Ticket Name</label>
+                        <input type="text" class="form-input" id="ticketName" placeholder="e.g. Early Bird">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" class="form-input" id="ticketPrice" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-input" id="ticketQuantity" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Event</label>
+                        <select class="form-select" id="ticketEvent"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Features (one per line)</label>
+                    <textarea class="form-textarea" id="ticketFeatures" placeholder="General admission&#10;Access to all sessions&#10;Lunch included"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('ticketModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTicket()">
+                    <i class="fas fa-save"></i> Create Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add Task</div>
+                <button class="modal-close" onclick="closeModal('taskModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Task Title</label>
+                    <input type="text" class="form-input" id="taskTitle" placeholder="e.g. Book venue">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="taskPriority">
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="taskDue">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assignee</label>
+                    <input type="text" class="form-input" id="taskAssignee" placeholder="Name">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTask()">
+                    <i class="fas fa-save"></i> Add Task
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Store
+        const store = {
+            events: [
+                {
+                    id: 1,
+                    name: "Tech Summit 2026",
+                    type: "Conference",
+                    start: "2026-07-15T09:00",
+                    end: "2026-07-17T18:00",
+                    location: "Convention Center, San Francisco",
+                    description: "Annual technology conference featuring keynotes, workshops, and networking.",
+                    capacity: 500,
+                    status: "upcoming",
+                    attendees: 342,
+                    image: "linear-gradient(135deg, #6366f1, #8b5cf6)"
+                },
+                {
+                    id: 2,
+                    name: "Design Workshop",
+                    type: "Workshop",
+                    start: "2026-06-28T10:00",
+                    end: "2026-06-28T16:00",
+                    location: "Creative Hub, New York",
+                    description: "Hands-on workshop for UX/UI designers.",
+                    capacity: 50,
+                    status: "live",
+                    attendees: 48,
+                    image: "linear-gradient(135deg, #ec4899, #f43f5e)"
+                },
+                {
+                    id: 3,
+                    name: "Music Festival",
+                    type: "Concert",
+                    start: "2026-08-20T14:00",
+                    end: "2026-08-22T23:00",
+                    location: "Central Park, Austin",
+                    description: "Three-day music festival with top artists.",
+                    capacity: 5000,
+                    status: "upcoming",
+                    attendees: 3200,
+                    image: "linear-gradient(135deg, #f59e0b, #f97316)"
+                },
+                {
+                    id: 4,
+                    name: "Startup Pitch Night",
+                    type: "Networking",
+                    start: "2026-06-10T18:00",
+                    end: "2026-06-10T21:00",
+                    location: "WeWork, London",
+                    description: "Monthly pitch event for startups.",
+                    capacity: 100,
+                    status: "past",
+                    attendees: 95,
+                    image: "linear-gradient(135deg, #10b981, #34d399)"
+                },
+                {
+                    id: 5,
+                    name: "AI Symposium",
+                    type: "Seminar",
+                    start: "2026-09-05T09:00",
+                    end: "2026-09-05T17:00",
+                    location: "University Hall, Boston",
+                    description: "Exploring the future of artificial intelligence.",
+                    capacity: 200,
+                    status: "draft",
+                    attendees: 0,
+                    image: "linear-gradient(135deg, #3b82f6, #60a5fa)"
+                }
+            ],
+            attendees: [
+                { id: 1, firstName: "Sarah", lastName: "Johnson", email: "sarah.j@email.com", event: "Tech Summit 2026", ticket: "VIP", status: "confirmed", registered: "2026-05-20" },
+                { id: 2, firstName: "Michael", lastName: "Chen", email: "m.chen@email.com", event: "Tech Summit 2026", ticket: "General", status: "confirmed", registered: "2026-05-21" },
+                { id: 3, firstName: "Emma", lastName: "Davis", email: "emma.d@email.com", event: "Design Workshop", ticket: "Early Bird", status: "pending", registered: "2026-06-25" },
+                { id: 4, firstName: "James", lastName: "Wilson", email: "j.wilson@email.com", event: "Music Festival", ticket: "General", status: "confirmed", registered: "2026-06-01" },
+                { id: 5, firstName: "Lisa", lastName: "Brown", email: "lisa.b@email.com", event: "Tech Summit 2026", ticket: "Student", status: "confirmed", registered: "2026-05-22" },
+                { id: 6, firstName: "David", lastName: "Lee", email: "david.l@email.com", event: "AI Symposium", ticket: "VIP", status: "pending", registered: "2026-06-20" }
+            ],
+            tickets: [
+                { id: 1, name: "Early Bird", price: 199, quantity: 100, sold: 95, event: "Tech Summit 2026", features: ["General admission", "Access to keynotes", "Lunch included"] },
+                { id: 2, name: "VIP Pass", price: 499, quantity: 50, sold: 42, event: "Tech Summit 2026", features: ["All access", "VIP lounge", "Speaker meet & greet", "Priority seating"] },
+                { id: 3, name: "Student", price: 99, quantity: 200, sold: 180, event: "Tech Summit 2026", features: ["General admission", "Student networking"] },
+                { id: 4, name: "General", price: 299, quantity: 1000, sold: 850, event: "Music Festival", features: ["Festival access", "All stages"] },
+                { id: 5, name: "Workshop", price: 150, quantity: 50, sold: 48, event: "Design Workshop", features: ["Workshop materials", "Certificate"] }
+            ],
+            tasks: [
+                { id: 1, title: "Book venue", priority: "high", status: "done", due: "2026-05-01", assignee: "John" },
+                { id: 2, title: "Send invitations", priority: "high", status: "in-progress", due: "2026-06-01", assignee: "Sarah" },
+                { id: 3, title: "Arrange catering", priority: "medium", status: "todo", due: "2026-06-15", assignee: "Mike" },
+                { id: 4, title: "Setup registration desk", priority: "medium", status: "todo", due: "2026-07-10", assignee: "Lisa" },
+                { id: 5, title: "Test AV equipment", priority: "high", status: "in-progress", due: "2026-07-12", assignee: "Tom" },
+                { id: 6, title: "Print badges", priority: "low", status: "todo", due: "2026-07-14", assignee: "Anna" },
+                { id: 7, title: "Confirm speakers", priority: "high", status: "done", due: "2026-05-15", assignee: "John" },
+                { id: 8, title: "Social media campaign", priority: "medium", status: "in-progress", due: "2026-06-20", assignee: "Kate" }
+            ],
+            sponsors: [
+                { id: 1, company: "TechCorp", tier: "Platinum", contact: "john@techcorp.com", amount: 10000, status: "confirmed" },
+                { id: 2, company: "DesignStudio", tier: "Gold", contact: "sarah@design.io", amount: 5000, status: "pending" },
+                { id: 3, company: "CloudSystems", tier: "Silver", contact: "mike@cloud.dev", amount: 2500, status: "confirmed" }
+            ],
+            expenses: [
+                { category: "Venue", amount: 8000, budget: 10000 },
+                { category: "Catering", amount: 5000, budget: 6000 },
+                { category: "Marketing", amount: 3000, budget: 4000 },
+                { category: "AV Equipment", amount: 2500, budget: 3000 },
+                { category: "Staff", amount: 4000, budget: 5000 },
+                { category: "Miscellaneous", amount: 900, budget: 2000 }
+            ],
+            activities: [
+                { user: "John Smith", action: "Created event", event: "Tech Summit 2026", time: "2 hours ago", status: "success" },
+                { user: "Sarah Lee", action: "Updated attendee", event: "Design Workshop", time: "4 hours ago", status: "info" },
+                { user: "Mike Ross", action: "Added sponsor", event: "Tech Summit 2026", time: "5 hours ago", status: "success" },
+                { user: "Lisa Wong", action: "Checked in", event: "Music Festival", time: "6 hours ago", status: "warning" },
+                { user: "Tom Hardy", action: "Deleted task", event: "AI Symposium", time: "8 hours ago", status: "danger" }
+            ]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 800);
+
+            loadFromStorage();
+            renderAll();
+            setupEventListeners();
+        });
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('eventMasterData');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(store, parsed);
+                } catch(e) {}
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('eventMasterData', JSON.stringify(store));
+        }
+
+        function renderAll() {
+            renderEvents();
+            renderAttendees();
+            renderTickets();
+            renderTasks();
+            renderAgenda();
+            renderVenue();
+            renderBudget();
+            renderSponsors();
+            renderActivity();
+            renderCharts();
+            renderTimeline();
+            updateCounts();
+            populateSelects();
+        }
+
+        function updateCounts() {
+            document.getElementById('eventCount').textContent = store.events.length;
+            document.getElementById('attendeeCount').textContent = store.attendees.length;
+            document.getElementById('taskCount').textContent = store.tasks.filter(t => t.status !== 'done').length;
+            document.getElementById('totalEvents').textContent = store.events.length;
+            document.getElementById('totalAttendees').textContent = store.attendees.length.toLocaleString();
+        }
+
+        function populateSelects() {
+            const eventSelects = ['attendeeEvent', 'ticketEvent'];
+            eventSelects.forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    select.innerHTML = store.events.map(e => `<option>${e.name}</option>`).join('');
+                }
+            });
+        }
+
+        // Navigation
+        function navigateTo(page) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget?.classList.add('active');
+            
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                icon.className = 'fas fa-moon';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+            }
+        }
+
+        // Events
+        function renderEvents(filter = 'all') {
+            const grid = document.getElementById('eventsGrid');
+            let events = store.events;
+            if (filter !== 'all') {
+                events = events.filter(e => e.status === filter);
+            }
+
+            grid.innerHTML = events.map(event => `
+                <div class="event-card" onclick="viewEvent(${event.id})">
+                    <div class="event-banner" style="background: ${event.image};">
+                        <span class="event-status status-${event.status}">${event.status}</span>
+                    </div>
+                    <div class="event-content">
+                        <h3 class="event-title">${event.name}</h3>
+                        <div class="event-meta">
+                            <div class="event-meta-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>${formatDate(event.start)}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="fas fa-location-dot"></i>
+                                <span>${event.location}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="fas fa-users"></i>
+                                <span>${event.attendees} / ${event.capacity} registered</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(event.attendees / event.capacity * 100)}%; background: var(--primary);"></div>
+                        </div>
+                        <div class="event-footer">
+                            <div class="event-attendees">
+                                ${generateAvatars(3)}
+                                <span style="margin-left: 8px; font-size: 12px; color: var(--gray);">+${event.attendees}</span>
+                            </div>
+                            <div class="event-actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editEvent(${event.id})"><i class="fas fa-pen"></i></button>
+                                <button class="action-btn" onclick="deleteEvent(${event.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterEvents(status) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderEvents(status);
+        }
+
+        function generateAvatars(count) {
+            return Array(count).fill(0).map((_, i) => 
+                `<div class="attendee-avatar" style="background: hsl(${Math.random() * 360}, 70%, 60%);">${String.fromCharCode(65 + i)}</div>`
+            ).join('');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Attendees
+        function renderAttendees() {
+            const tbody = document.getElementById('attendeesTable');
+            tbody.innerHTML = store.attendees.map(a => `
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="table-avatar">${a.firstName[0]}${a.lastName[0]}</div>
+                            <div>
+                                <div class="font-semibold">${a.firstName} ${a.lastName}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${a.email}</td>
+                    <td>${a.event}</td>
+                    <td><span class="badge badge-info">${a.ticket}</span></td>
+                    <td><span class="badge badge-${a.status === 'confirmed' ? 'success' : a.status === 'pending' ? 'warning' : 'danger'}">${a.status}</span></td>
+                    <td>${a.registered}</td>
+                    <td>
+                        <button class="action-btn" onclick="editAttendee(${a.id})"><i class="fas fa-pen"></i></button>
+                        <button class="action-btn" onclick="deleteAttendee(${a.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterAttendees(status) {
+            const tbody = document.getElementById('attendeesTable');
+            const filtered = status === 'all' ? store.attendees : store.attendees.filter(a => a.status === status);
+            tbody.innerHTML = filtered.map(a => `
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="table-avatar">${a.firstName[0]}${a.lastName[0]}</div>
+                            <div class="font-semibold">${a.firstName} ${a.lastName}</div>
+                        </div>
+                    </td>
+                    <td>${a.email}</td>
+                    <td>${a.event}</td>
+                    <td><span class="badge badge-info">${a.ticket}</span></td>
+                    <td><span class="badge badge-${a.status === 'confirmed' ? 'success' : a.status === 'pending' ? 'warning' : 'danger'}">${a.status}</span></td>
+                    <td>${a.registered}</td>
+                    <td>
+                        <button class="action-btn" onclick="editAttendee(${a.id})"><i class="fas fa-pen"></i></button>
+                        <button class="action-btn" onclick="deleteAttendee(${a.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Tickets
+        function renderTickets() {
+            const grid = document.getElementById('ticketsGrid');
+            grid.innerHTML = store.tickets.map(t => `
+                <div class="ticket-card">
+                    <div class="ticket-type">${t.event}</div>
+                    <div class="ticket-price">$${t.price}</div>
+                    <div style="margin-bottom: 16px; font-size: 14px; opacity: 0.9;">
+                        ${t.sold} / ${t.quantity} sold
+                        <div class="progress-bar" style="background: rgba(255,255,255,0.2); margin-top: 8px;">
+                            <div class="progress-fill" style="width: ${(t.sold/t.quantity*100)}%; background: white;"></div>
+                        </div>
+                    </div>
+                    <ul class="ticket-features">
+                        ${t.features.map(f => `<li><i class="fas fa-check"></i> ${f}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        // Tasks (Kanban)
+        function renderTasks() {
+            const columns = ['todo', 'in-progress', 'done'];
+            const titles = ['To Do', 'In Progress', 'Done'];
+            const board = document.getElementById('kanbanBoard');
+            
+            board.innerHTML = columns.map((col, i) => `
+                <div class="kanban-column" ondrop="dropTask(event, '${col}')" ondragover="allowDrop(event)">
+                    <div class="kanban-header">
+                        <span>${titles[i]}</span>
+                        <span class="kanban-count">${store.tasks.filter(t => t.status === col).length}</span>
+                    </div>
+                    ${store.tasks.filter(t => t.status === col).map(t => `
+                        <div class="kanban-card" draggable="true" ondragstart="dragTask(event, ${t.id})">
+                            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <span class="task-priority priority-${t.priority}"></span>
+                                <span class="text-sm text-gray">${t.priority}</span>
+                            </div>
+                            <div style="font-weight: 600; margin-bottom: 8px;">${t.title}</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--gray);">
+                                <span><i class="fas fa-user"></i> ${t.assignee}</span>
+                                <span><i class="fas fa-clock"></i> ${t.due}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function dragTask(e, id) {
+            e.dataTransfer.setData('taskId', id);
+            e.target.classList.add('dragging');
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+
+        function dropTask(e, status) {
+            e.preventDefault();
+            const id = parseInt(e.dataTransfer.getData('taskId'));
+            const task = store.tasks.find(t => t.id === id);
+            if (task) {
+                task.status = status;
+                saveToStorage();
+                renderTasks();
+                updateCounts();
+                showToast(`Task moved to ${status.replace('-', ' ')}`, 'success');
+            }
+        }
+
+        // Agenda
+        function renderAgenda() {
+            const container = document.getElementById('agendaContainer');
+            const sessions = [
+                { time: "09:00 AM", title: "Registration & Breakfast", speaker: null, duration: "1 hour" },
+                { time: "10:00 AM", title: "Opening Keynote: The Future of AI", speaker: "Dr. Sarah Johnson", duration: "45 min" },
+                { time: "11:00 AM", title: "Panel: Ethics in Technology", speaker: "Various", duration: "1 hour" },
+                { time: "12:00 PM", title: "Lunch Break", speaker: null, duration: "1 hour" },
+                { time: "01:00 PM", title: "Workshop: Building Scalable Systems", speaker: "Mike Chen", duration: "2 hours" },
+                { time: "03:00 PM", title: "Networking Session", speaker: null, duration: "1 hour" },
+                { time: "04:00 PM", title: "Closing Remarks", speaker: "Event Organizer", duration: "30 min" }
+            ];
+
+            container.innerHTML = sessions.map(s => `
+                <div class="agenda-item">
+                    <div class="agenda-time">${s.time}<br><span style="font-size: 12px; color: var(--gray);">${s.duration}</span></div>
+                    <div class="agenda-content">
+                        <h4>${s.title}</h4>
+                        <p>${s.speaker ? `Speaker: ${s.speaker}` : 'Break / Networking'}</p>
+                        ${s.speaker ? `<div class="agenda-speaker"><div class="table-avatar" style="width: 24px; height: 24px; font-size: 10px;">${s.speaker.split(' ').map(n => n[0]).join('')}</div>${s.speaker}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Venue
+        let selectedSeats = new Set();
+
+        function renderVenue() {
+            const layout = document.getElementById('venueLayout');
+            let html = '';
+            for (let i = 0; i < 80; i++) {
+                const status = Math.random() > 0.7 ? 'occupied' : Math.random() > 0.9 ? 'reserved' : 'available';
+                const seatNum = `${Math.floor(i/10)+1}-${(i%10)+1}`;
+                html += `<div class="seat ${status}" data-seat="${seatNum}" onclick="toggleSeat(this, '${seatNum}')">${seatNum}</div>`;
+            }
+            layout.innerHTML = html;
+        }
+
+        function toggleSeat(el, seatNum) {
+            if (el.classList.contains('occupied')) return;
+            
+            if (selectedSeats.has(seatNum)) {
+                selectedSeats.delete(seatNum);
+                el.classList.remove('selected');
+            } else {
+                selectedSeats.add(seatNum);
+                el.classList.add('selected');
+            }
+            document.getElementById('selectedSeats').textContent = selectedSeats.size;
+        }
+
+        function reserveSeats() {
+            if (selectedSeats.size === 0) {
+                showToast('Please select seats first', 'warning');
+                return;
+            }
+            showToast(`Reserved ${selectedSeats.size} seats successfully!`, 'success');
+            selectedSeats.clear();
+            renderVenue();
+            document.getElementById('selectedSeats').textContent = '0';
+        }
+
+        // Budget
+        function renderBudget() {
+            const container = document.getElementById('budgetContainer');
+            container.innerHTML = store.expenses.map(e => `
+                <div class="budget-item">
+                    <div>
+                        <div class="font-semibold">${e.category}</div>
+                        <div class="text-sm text-gray">Budget: $${e.budget.toLocaleString()}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="font-semibold">$${e.amount.toLocaleString()}</div>
+                        <div class="budget-bar">
+                            <div class="progress-fill" style="width: ${(e.amount/e.budget*100)}%; background: ${e.amount > e.budget ? 'var(--danger)' : 'var(--primary)'};"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Sponsors
+        function renderSponsors() {
+            const tbody = document.getElementById('sponsorsTable');
+            tbody.innerHTML = store.sponsors.map(s => `
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="table-avatar" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">${s.company[0]}</div>
+                            <div class="font-semibold">${s.company}</div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-${s.tier === 'Platinum' ? 'info' : s.tier === 'Gold' ? 'warning' : 'secondary'}">${s.tier}</span></td>
+                    <td>${s.contact}</td>
+                    <td>$${s.amount.toLocaleString()}</td>
+                    <td><span class="badge badge-${s.status === 'confirmed' ? 'success' : 'warning'}">${s.status}</span></td>
+                    <td>
+                        <button class="action-btn" onclick="editSponsor(${s.id})"><i class="fas fa-pen"></i></button>
+                        <button class="action-btn" onclick="deleteSponsor(${s.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Activity
+        function renderActivity() {
+            const tbody = document.getElementById('activityTable');
+            tbody.innerHTML = store.activities.map(a => `
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="table-avatar">${a.user.split(' ').map(n => n[0]).join('')}</div>
+                            <div class="font-semibold">${a.user}</div>
+                        </div>
+                    </td>
+                    <td>${a.action}</td>
+                    <td>${a.event}</td>
+                    <td class="text-gray">${a.time}</td>
+                    <td><span class="badge badge-${a.status}">${a.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Charts
+        function renderCharts() {
+            const revenueData = [
+                { label: 'Jan', value: 12000 },
+                { label: 'Feb', value: 19000 },
+                { label: 'Mar', value: 15000 },
+                { label: 'Apr', value: 25000 },
+                { label: 'May', value: 22000 },
+                { label: 'Jun', value: 48500 }
+            ];
+
+            const chart = document.getElementById('revenueChart');
+            const max = Math.max(...revenueData.map(d => d.value));
+            chart.innerHTML = revenueData.map(d => `
+                <div class="bar-item">
+                    <div class="bar" style="height: ${(d.value/max*100)}%;">
+                        <span class="bar-value">$${(d.value/1000).toFixed(0)}k</span>
+                    </div>
+                    <span class="bar-label">${d.label}</span>
+                </div>
+            `).join('');
+
+            // Registration chart
+            const regData = [
+                { label: 'Mon', value: 45 },
+                { label: 'Tue', value: 62 },
+                { label: 'Wed', value: 38 },
+                { label: 'Thu', value: 85 },
+                { label: 'Fri', value: 72 },
+                { label: 'Sat', value: 120 },
+                { label: 'Sun', value: 95 }
+            ];
+            const regChart = document.getElementById('registrationChart');
+            const regMax = Math.max(...regData.map(d => d.value));
+            regChart.innerHTML = regData.map(d => `
+                <div class="bar-item">
+                    <div class="bar" style="height: ${(d.value/regMax*100)}%;">
+                        <span class="bar-value">${d.value}</span>
+                    </div>
+                    <span class="bar-label">${d.label}</span>
+                </div>
+            `).join('');
+        }
+
+        // Timeline
+        function renderTimeline() {
+            const container = document.getElementById('upcomingTimeline');
+            const upcoming = store.events.filter(e => e.status === 'upcoming' || e.status === 'live').slice(0, 3);
+            
+            container.innerHTML = upcoming.map(e => `
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">${formatDate(e.start)}</div>
+                        <div class="font-semibold">${e.name}</div>
+                        <div class="text-sm text-gray">${e.location}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Check-in
+        function simulateScan() {
+            const scanner = document.getElementById('scanner');
+            scanner.innerHTML = '<div class="scanner-line"></div><i class="fas fa-check-circle" style="font-size: 48px; color: var(--success);"></i><p style="color: var(--success); font-weight: 600;">Check-in Successful!</p>';
+            
+            setTimeout(() => {
+                scanner.innerHTML = '<div class="scanner-line"></div><i class="fas fa-qrcode" style="font-size: 48px; color: var(--primary);"></i><p style="color: var(--gray);">Click to simulate scan</p>';
+            }, 2000);
+            
+            showToast('Attendee checked in successfully!', 'success');
+        }
+
+        function searchCheckin() {
+            const query = document.getElementById('checkinSearch').value.toLowerCase();
+            const results = document.getElementById('checkinResults');
+            
+            if (query.length < 2) {
+                results.innerHTML = '';
+                return;
+            }
+
+            const matches = store.attendees.filter(a => 
+                a.firstName.toLowerCase().includes(query) || 
+                a.lastName.toLowerCase().includes(query) ||
+                a.email.toLowerCase().includes(query)
+            );
+
+            results.innerHTML = matches.map(a => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border);">
+                    <div>
+                        <div class="font-semibold">${a.firstName} ${a.lastName}</div>
+                        <div class="text-sm text-gray">${a.email} • ${a.event}</div>
+                    </div>
+                    <button class="btn btn-success" onclick="showToast('Checked in ${a.firstName} ${a.lastName}!', 'success')">
+                        <i class="fas fa-check"></i> Check In
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Modal Functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // CRUD Operations
+        function saveEvent() {
+            const name = document.getElementById('eventName').value;
+            if (!name) return showToast('Please enter event name', 'error');
+
+            const newEvent = {
+                id: Date.now(),
+                name: name,
+                type: document.getElementById('eventType').value,
+                start: document.getElementById('eventStart').value,
+                end: document.getElementById('eventEnd').value,
+                location: document.getElementById('eventLocation').value,
+                description: document.getElementById('eventDescription').value,
+                capacity: parseInt(document.getElementById('eventCapacity').value) || 100,
+                status: document.getElementById('eventStatus').value,
+                attendees: 0,
+                image: `linear-gradient(135deg, hsl(${Math.random()*360}, 70%, 60%), hsl(${Math.random()*360}, 70%, 50%))`
+            };
+
+            store.events.push(newEvent);
+            saveToStorage();
+            renderAll();
+            closeModal('eventModal');
+            showToast('Event created successfully!', 'success');
+            
+            // Clear form
+            document.getElementById('eventName').value = '';
+            document.getElementById('eventLocation').value = '';
+            document.getElementById('eventDescription').value = '';
+            document.getElementById('eventCapacity').value = '';
+        }
+
+        function saveAttendee() {
+            const firstName = document.getElementById('attendeeFirstName').value;
+            const lastName = document.getElementById('attendeeLastName').value;
+            if (!firstName || !lastName) return showToast('Please enter name', 'error');
+
+            const newAttendee = {
+                id: Date.now(),
+                firstName: firstName,
+                lastName: lastName,
+                email: document.getElementById('attendeeEmail').value,
+                event: document.getElementById('attendeeEvent').value,
+                ticket: document.getElementById('attendeeTicket').value,
+                status: 'confirmed',
+                registered: new Date().toISOString().split('T')[0]
+            };
+
+            store.attendees.push(newAttendee);
+            saveToStorage();
+            renderAll();
+            closeModal('attendeeModal');
+            showToast('Attendee added successfully!', 'success');
+        }
+
+        function saveTicket() {
+            const name = document.getElementById('ticketName').value;
+            const price = document.getElementById('ticketPrice').value;
+            if (!name || !price) return showToast('Please fill all fields', 'error');
+
+            const newTicket = {
+                id: Date.now(),
+                name: name,
+                price: parseFloat(price),
+                quantity: parseInt(document.getElementById('ticketQuantity').value) || 100,
+                sold: 0,
+                event: document.getElementById('ticketEvent').value,
+                features: document.getElementById('ticketFeatures').value.split('\n').filter(f => f.trim())
+            };
+
+            store.tickets.push(newTicket);
+            saveToStorage();
+            renderAll();
+            closeModal('ticketModal');
+            showToast('Ticket type created!', 'success');
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value;
+            if (!title) return showToast('Please enter task title', 'error');
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                priority: document.getElementById('taskPriority').value,
+                status: 'todo',
+                due: document.getElementById('taskDue').value,
+                assignee: document.getElementById('taskAssignee').value || 'Unassigned'
+            };
+
+            store.tasks.push(newTask);
+            saveToStorage();
+            renderAll();
+            closeModal('taskModal');
+            showToast('Task added successfully!', 'success');
+        }
+
+        function deleteEvent(id) {
+            if (!confirm('Are you sure you want to delete this event?')) return;
+            store.events = store.events.filter(e => e.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast('Event deleted', 'success');
+        }
+
+        function deleteAttendee(id) {
+            if (!confirm('Are you sure?')) return;
+            store.attendees = store.attendees.filter(a => a.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast('Attendee removed', 'success');
+        }
+
+        function deleteSponsor(id) {
+            if (!confirm('Are you sure?')) return;
+            store.sponsors = store.sponsors.filter(s => s.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast('Sponsor removed', 'success');
+        }
+
+        function viewEvent(id) {
+            showToast(`Viewing event details (ID: ${id})`, 'info');
+        }
+
+        function editEvent(id) {
+            showToast('Edit functionality - demo mode', 'info');
+        }
+
+        function editAttendee(id) {
+            showToast('Edit functionality - demo mode', 'info');
+        }
+
+        function editSponsor(id) {
+            showToast('Edit functionality - demo mode', 'info');
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="fas ${icons[type]}"></i></div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600;">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    <div style="font-size: 14px; color: var(--gray);">${message}</div>
+                </div>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; color: var(--gray); cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Export
+        function exportData(type) {
+            let data, filename;
+            switch(type) {
+                case 'events': data = store.events; filename = 'events.json'; break;
+                case 'attendees': data = store.attendees; filename = 'attendees.json'; break;
+                case 'revenue': data = { revenue: '$48.5K', period: 'Jan-Jun 2026' }; filename = 'revenue.json'; break;
+                case 'all': data = store; filename = 'all-data.json'; break;
+                default: data = store; filename = 'export.json';
+            }
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`${type} exported successfully!`, 'success');
+        }
+
+        // Search
+        function handleSearch() {
+            const query = document.getElementById('globalSearch').value.toLowerCase();
+            if (query.length < 2) return;
+            
+            // Simple search across events
+            const matches = store.events.filter(e => e.name.toLowerCase().includes(query));
+            if (matches.length > 0) {
+                showToast(`Found ${matches.length} matching events`, 'info');
+            }
+        }
+
+        function setupEventListeners() {
+            // Close modals on overlay click
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.classList.remove('active');
+                });
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+                }
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    document.getElementById('globalSearch').focus();
+                }
+            });
+        }
+
+        function showNotifications() {
+            showToast('You have 3 new notifications', 'info');
+        }
+    </script>
+</body>
+</html>
